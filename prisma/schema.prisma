@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum IpStatus {
+  AVAILABLE
+  RESERVED
+  USED
+}
+
+model User {
+  id           String      @id @default(cuid())
+  loginId      String      @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  ranges       CidrRange[]
+  ipAddresses  IpAddress[]
+  histories    History[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model CidrRange {
+  id                       String      @id @default(cuid())
+  userId                   String
+  cidr                     String
+  includeReservedAddresses Boolean     @default(false)
+  subnetMask               String
+  gateway                  String
+  networkAddress           String
+  broadcastAddress         String
+  createdAt                DateTime    @default(now())
+  updatedAt                DateTime    @updatedAt
+  user                     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddresses              IpAddress[]
+
+  @@unique([userId, cidr])
+  @@index([userId])
+}
+
+model IpAddress {
+  id             String    @id @default(cuid())
+  userId         String
+  rangeId        String
+  address        String
+  numericAddress BigInt
+  status         IpStatus  @default(AVAILABLE)
+  description    String?
+  assignedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  range          CidrRange @relation(fields: [rangeId], references: [id], onDelete: Cascade)
+
+  @@unique([rangeId, address])
+  @@unique([rangeId, numericAddress])
+  @@index([userId, status, numericAddress])
+  @@index([rangeId, status, numericAddress])
+}
+
+model Template {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  content     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  histories   History[]
+}
+
+model History {
+  id             String   @id @default(cuid())
+  userId         String
+  templateId     String
+  ipAddress      String
+  renderedText   String
+  inputVariables Json
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template       Template @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([templateId])
+}

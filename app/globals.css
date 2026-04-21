@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 33% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 218 79% 35%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 30 94% 94%;
+    --secondary-foreground: 24 75% 28%;
+    --muted: 212 28% 93%;
+    --muted-foreground: 215 16% 40%;
+    --accent: 197 88% 93%;
+    --accent-foreground: 199 80% 26%;
+    --destructive: 0 78% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
+    --ring: 218 79% 35%;
+    --radius: 1rem;
+    --font-body: "IBM Plex Sans KR", "SUIT", "Pretendard", "Noto Sans KR",
+      "Apple SD Gothic Neo", sans-serif;
+    --font-display: "Space Grotesk", "IBM Plex Sans KR", "SUIT", "Pretendard",
+      sans-serif;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(circle at top left, rgba(37, 99, 235, 0.15), transparent 22%),
+      radial-gradient(circle at top right, rgba(249, 115, 22, 0.1), transparent 18%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(240, 245, 255, 0.9));
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
